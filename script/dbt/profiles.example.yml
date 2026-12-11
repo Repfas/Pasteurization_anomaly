@@ -1,0 +1,14 @@
+# Copy this file to profiles.yml and fill in the values.
+# profiles.yml is in .gitignore. The values must match framework/config.py.
+pasteurization_dbt:
+  target: dev
+  outputs:
+    dev:
+      type: clickhouse
+      schema: l2_master
+      host: localhost
+      port: 8123
+      user: admin
+      password: change_me
+      secure: false
+      threads: 4

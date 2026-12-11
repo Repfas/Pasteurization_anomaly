@@ -1,0 +1,27 @@
+# Data processing
+pandas
+numpy
+matplotlib
+requests
+
+# Warehouse and transformation
+clickhouse-connect
+dbt-core
+dbt-clickhouse
+
+# Orchestration
+dagster
+dagster-webserver
+dagster-dbt
+dagster-dg-cli==1.13.32
+
+# Anomaly detection
+scikit-learn
+
+# AI app
+google-genai
+python-dotenv
+pydantic
+fastapi
+uvicorn
+streamlit

@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: l1_raw
+    schema: l1_raw
+    tables:
+      - name: raw_pasteurization_milk
+      - name: raw_standardization_parameter
+      - name: raw_anomaly_result

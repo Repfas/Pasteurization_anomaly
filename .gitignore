@@ -1,0 +1,27 @@
+# Data (large files and answer key)
+data/
+
+# Trained models
+script/ml/models/*
+!script/ml/models/.gitkeep
+
+# Secrets
+.env
+script/framework/config.py
+script/dbt/profiles.yml
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# dbt
+target/
+dbt_packages/
+logs/
+
+# Dagster
+.dagster/
+dagster_home/
+.tmp_dagster_home_*/
