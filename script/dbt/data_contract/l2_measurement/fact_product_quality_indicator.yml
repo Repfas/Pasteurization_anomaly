@@ -1,0 +1,45 @@
+version: 2
+
+models:
+  - name: fact_product_quality_indicator
+    description: "Product quality sensors and rule flags. Grain: 1 row = 1 second of 1 batch."
+    config:
+      meta:
+        owner: "QA"
+        schedule: "Daily"
+      contract:
+        enforced: true
+    columns:
+      - name: sk_id
+        data_type: UInt64
+        description: "Primary key: cityHash64(batch_id, event_time)."
+      - name: batch_id
+        data_type: Int64
+      - name: time_sk_id
+        data_type: UInt32
+      - name: event_time
+        data_type: DateTime
+      - name: process_state_sk_id
+        data_type: UInt64
+      - name: pH
+        data_type: Float64
+      - name: conductivity
+        data_type: Float64
+      - name: viscosity
+        data_type: Float64
+      - name: turbidity
+        data_type: Float64
+      - name: is_ph_out_of_limit
+        data_type: UInt8
+        description: "1 if stage is Hold and pH is outside the standard limit."
+      - name: is_ph_frozen
+        data_type: UInt8
+        description: "1 if pH did not change over the last 10 rows."
+      - name: is_conductivity_frozen
+        data_type: UInt8
+      - name: is_viscosity_frozen
+        data_type: UInt8
+      - name: job_insertdate
+        data_type: DateTime64(3)
+      - name: job_updatedate
+        data_type: DateTime64(3)

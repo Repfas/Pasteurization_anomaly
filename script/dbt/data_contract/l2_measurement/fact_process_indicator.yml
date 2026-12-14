@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: fact_process_indicator
+    description: "Process efficiency. Grain: 1 row = 1 second of 1 batch."
+    config:
+      meta:
+        owner: "Production"
+        schedule: "Daily"
+      contract:
+        enforced: true
+    columns:
+      - name: sk_id
+        data_type: UInt64
+        description: "Primary key: cityHash64(batch_id, event_time)."
+      - name: batch_id
+        data_type: Int64
+      - name: time_sk_id
+        data_type: UInt32
+      - name: event_time
+        data_type: DateTime
+      - name: process_state_sk_id
+        data_type: UInt64
+      - name: elapsed_second
+        data_type: Float64
+        description: "Seconds since the first row of the batch."
+      - name: inlet_flow_rate
+        data_type: Float64
+      - name: job_insertdate
+        data_type: DateTime64(3)
+      - name: job_updatedate
+        data_type: DateTime64(3)

@@ -1,14 +1,15 @@
-# Copy this file to profiles.yml and fill in the values.
-# profiles.yml is in .gitignore. The values must match framework/config.py.
+# Copy this file to profiles.yml. No values to fill in here:
+# they come from environment variables set by framework/config.py.
+# Run dbt by hand with: python -m framework.dbt_cli <command>
 pasteurization_dbt:
   target: dev
   outputs:
     dev:
       type: clickhouse
       schema: l2_master
-      host: localhost
-      port: 8123
-      user: admin
-      password: change_me
+      host: "{{ env_var('CLICKHOUSE_HOST') }}"
+      port: "{{ env_var('CLICKHOUSE_PORT') | as_number }}"
+      user: "{{ env_var('CLICKHOUSE_USER') }}"
+      password: "{{ env_var('CLICKHOUSE_PASSWORD') }}"
       secure: false
       threads: 4

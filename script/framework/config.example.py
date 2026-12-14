@@ -7,7 +7,7 @@ repo_root = project_root.parent
 os.environ['DBT_PROJECT_PATH'] = str(project_root / "dbt")
 os.environ['SOURCE_DIR'] = str(repo_root / "data" / "source")
 os.environ['EVALUATION_DIR'] = str(repo_root / "data" / "evaluation")
-os.environ['REFERENCE_DIR'] = str(repo_root / "reference")
+os.environ['REFERENCE_DIR'] = str(repo_root / "data" / "reference")
 
 ##CLICKHOUSE
 os.environ['CLICKHOUSE_HOST'] = 'localhost'

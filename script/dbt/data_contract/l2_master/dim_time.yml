@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: dim_time
+    description: "Calendar dimension. Grain: 1 row = 1 calendar date."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: sk_id
+        data_type: UInt32
+        description: "Primary key, format YYYYMMDD."
+      - name: date
+        data_type: Date
+      - name: year
+        data_type: UInt16
+      - name: month
+        data_type: UInt8
+      - name: month_name
+        data_type: String
+      - name: day_of_week
+        data_type: String
+        description: "Day name, Monday to Sunday."
+      - name: is_weekend
+        data_type: UInt8
+        description: "1 if Saturday or Sunday."
+      - name: job_insertdate
+        data_type: DateTime64(3)
+      - name: job_updatedate
+        data_type: DateTime64(3)

@@ -4,6 +4,14 @@ sources:
   - name: l1_raw
     schema: l1_raw
     tables:
-      - name: raw_pasteurization_milk
+      - name: raw_pasteurization_process_sensor
       - name: raw_standardization_parameter
-      - name: raw_anomaly_result
+
+  # written directly by Python (script/ml/anomaly_scoring.py), not built by dbt
+  - name: l2_measurement
+    schema: l2_measurement
+    tables:
+      - name: fact_anomaly_result
+        description: >-
+          Machine learning result: which pasteurization batches are anomalous
+          (Isolation Forest). 1 row = 1 batch scored on 1 run date.

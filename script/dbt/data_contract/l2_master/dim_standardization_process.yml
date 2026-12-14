@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: dim_standardization_process
+    description: "Standard limits. Grain: 1 row = 1 limit of 1 parameter in 1 stage."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: sk_id
+        data_type: UInt64
+        description: "Primary key: cityHash64(parameter, state_name)."
+      - name: parameter
+        data_type: String
+      - name: state_name
+        data_type: String
+      - name: min_value
+        data_type: Nullable(Float64)
+        description: "Empty when the standard has no lower limit."
+      - name: max_value
+        data_type: Nullable(Float64)
+        description: "Empty when the standard has no upper limit."
+      - name: unit_sk_id
+        data_type: Nullable(UInt64)
+        description: "To dim_unit. Empty for parameters without a unit (pH)."
+      - name: source
+        data_type: String
+        description: "Regulation or project assumption behind the limit."
+      - name: job_insertdate
+        data_type: DateTime64(3)
+      - name: job_updatedate
+        data_type: DateTime64(3)
