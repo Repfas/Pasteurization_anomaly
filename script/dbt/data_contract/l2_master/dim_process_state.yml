@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: dim_process_state
+    description: "Process stages. Grain: 1 row = 1 stage."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: sk_id
+        data_type: UInt64
+        description: "Primary key: cityHash64(state_name)."
+      - name: state_name
+        data_type: String
+      - name: stage_order
+        data_type: UInt8
+        description: "Idle = 1, Fill = 2, HeatUp = 3, Hold = 4, Cool = 5, Discharge = 6."
+      - name: job_insertdate
+        data_type: DateTime64(3)
+      - name: job_updatedate
+        data_type: DateTime64(3)

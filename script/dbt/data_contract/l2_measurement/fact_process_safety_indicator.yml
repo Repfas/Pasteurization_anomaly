@@ -1,0 +1,47 @@
+version: 2
+
+models:
+  - name: fact_process_safety_indicator
+    description: "Safety sensors and rule flags. Grain: 1 row = 1 second of 1 batch."
+    config:
+      meta:
+        owner: "QA"
+        schedule: "Daily"
+      contract:
+        enforced: true
+    columns:
+      - name: sk_id
+        data_type: UInt64
+        description: "Primary key: cityHash64(batch_id, event_time)."
+      - name: batch_id
+        data_type: Int64
+      - name: time_sk_id
+        data_type: UInt32
+      - name: event_time
+        data_type: DateTime
+      - name: process_state_sk_id
+        data_type: UInt64
+      - name: temperature
+        data_type: Float64
+        description: "Degrees Celsius."
+      - name: inlet_flow_rate
+        data_type: Float64
+      - name: outlet_flow_rate
+        data_type: Float64
+      - name: pressure
+        data_type: Float64
+      - name: rate_temperature_change
+        data_type: Float64
+      - name: is_below_temperature_limit
+        data_type: UInt8
+        description: "1 if stage is Hold and temperature is below the minimum."
+      - name: is_above_cooling_limit
+        data_type: UInt8
+        description: "1 if stage is Discharge and temperature is above the maximum."
+      - name: is_temperature_frozen
+        data_type: UInt8
+        description: "1 if temperature did not change over the last 10 rows."
+      - name: job_insertdate
+        data_type: DateTime64(3)
+      - name: job_updatedate
+        data_type: DateTime64(3)

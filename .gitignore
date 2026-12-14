@@ -7,14 +7,18 @@ script/ml/models/*
 
 # Secrets
 .env
+rekap.md
 script/framework/config.py
 script/dbt/profiles.yml
+script/docker-compose.yml
 
 # Python
 venv/
 .venv/
 __pycache__/
 *.pyc
+__init__.py
+*.egg-info/
 
 # dbt
 target/
@@ -25,3 +29,6 @@ logs/
 .dagster/
 dagster_home/
 .tmp_dagster_home_*/
+
+# simulation
+script/simulation/inject_anomaly.py

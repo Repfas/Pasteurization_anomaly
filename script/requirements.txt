@@ -1,3 +1,6 @@
+# Local packages (run pip from the project root)
+-e ./script
+
 # Data processing
 pandas
 numpy

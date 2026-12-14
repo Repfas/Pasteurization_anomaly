@@ -1,0 +1,20 @@
+version: 2
+
+models:
+  - name: dim_unit
+    description: "Units of measure. Grain: 1 row = 1 unit."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: sk_id
+        data_type: UInt64
+        description: "Primary key: cityHash64(unit_symbol)."
+      - name: unit_symbol
+        data_type: String
+      - name: unit_name
+        data_type: Nullable(String)
+      - name: job_insertdate
+        data_type: DateTime64(3)
+      - name: job_updatedate
+        data_type: DateTime64(3)

@@ -3,7 +3,7 @@ version: '1.0.0'
 
 profile: 'pasteurization_dbt'
 
-model-paths: ["models"]
+model-paths: ["models", "data_contract"]
 analysis-paths: ["analyses"]
 test-paths: ["tests"]
 seed-paths: ["seeds"]
