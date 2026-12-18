@@ -96,6 +96,7 @@
 - Silver layer(l2): 
     1. fact_product_quality_indicator
         ~ grain: 1 row = 1 second of 1 batch
+        ~ period = formatDateTime(event time, '%Y%m'), String
         column:
         a. sk_id
         b. batch_id
@@ -122,6 +123,7 @@
         ~ dim_standardization_process on parameter = 'PH' and state_name = upper(state), to get min_value and max_value
     2. dim_time
         ~ grain: 1 row = 1 calendar date
+        ~ period = formatDateTime(event time, '%Y%m'), String
         column:
         a. sk_id
         b. date
@@ -136,6 +138,7 @@
         ~ is_weekend = 1 if day_of_week is Saturday or Sunday, else 0
     3. fact_process_safety_indicator
         ~ grain: 1 row = 1 second of 1 batch
+        ~ period = formatDateTime(event time, '%Y%m'), String
         column:
         a. sk_id
         b. batch_id
@@ -187,6 +190,7 @@
         ~ dim_unit on unit_sk_id, so the unit text in raw_standardization_parameter is matched to unit_symbol
     6. fact_process_indicator
         ~ grain: 1 row = 1 second of 1 batch
+        ~ period = formatDateTime(event time, '%Y%m'), String
         column:
         a. sk_id
         b. batch_id
@@ -209,14 +213,17 @@
         formula:
         ~ sk_id = cityHash64(upper(unit_symbol))
     8. fact_anomaly_result
-        ~ grain: 1 row = 1 batch scored by 1 model run
+        ~ grain: 1 row = 1 batch, latest run only (one safety model and one quality model)
+        ~ period = formatDateTime(event time, '%Y%m'), String
         column:
         a. sk_id
         b. batch_id
         c. time_sk_id
-        d. anomaly_score
-        e. is_anomaly
-        f. model_name
+        d. anomaly_safety_score
+        e. is_anomaly_safety
+        f. anomaly_quality_score
+        g. is_anomaly_quality
+        h. model_name
         formula:
         ~ sk_id = cityHash64(batch_id, model_name, run_date)
         ~ time_sk_id = toYYYYMMDD(run_date)
@@ -225,11 +232,14 @@
     1. product_quality_dmart
         ~ business_process: quality indicator monitoring
         ~ grain: 1 row = 1 batch
+        ~ period = formatDateTime(event time, '%Y%m'), String
         ~ sk_id = cityHash64(batch_id)
-        ~ measurement: ph_mean, ph_min, conductivity_mean, conductivity_max, viscosity_mean, turbidity_mean, ph_out_of_limit_second, ph_frozen_second, conductivity_frozen_second, viscosity_frozen_second, anomaly_score, is_suspect
+        ~ date: production_date (from dim_time, joined on time_sk_id; time_sk_id itself is not kept)
+        ~ measurement: ph_mean, ph_min, ph_max, conductivity_mean, conductivity_max, viscosity_mean, turbidity_mean, ph_out_of_limit_second, ph_frozen_second, conductivity_frozen_second, viscosity_frozen_second, anomaly_score, is_anomaly, is_suspect
         formula (Hold stage only, per batch_id):
         ~ ph_mean = avg(pH)
         ~ ph_min = min(pH)
+        ~ ph_max = max(pH)
         ~ conductivity_mean = avg(conductivity)
         ~ conductivity_max = max(conductivity)
         ~ viscosity_mean = avg(viscosity)
@@ -241,12 +251,14 @@
         ~ is_suspect = 1 if ph_out_of_limit_second > 0 or is_anomaly = 1, else 0
         join:
         ~ fact_product_quality_indicator to dim_process_state on process_state_sk_id, to get state_name (the mean, min and max above use HOLD only)
-        ~ fact_product_quality_indicator to fact_anomaly_result on batch_id (latest run, model_name = 'isolation_forest'), to get anomaly_score and is_anomaly
+        ~ fact_product_quality_indicator to fact_anomaly_result on batch_id (latest run, model_name = 'isolation_forest'), to get anomaly_quality_score as anomaly_score and is_anomaly_quality as is_anomaly
         ~ fact_product_quality_indicator to dim_time on time_sk_id
     2. efficiency_monitoring_dmart  
         ~ business_process: process efficiency monitoring
         ~ grain: 1 row = 1 batch
+        ~ period = formatDateTime(event time, '%Y%m'), String
         ~ sk_id = cityHash64(batch_id)
+        ~ date: production_date (from dim_time, joined on time_sk_id; time_sk_id itself is not kept)
         ~ measurement: duration_second per stage (Idle, Fill, HeatUp, Hold, Cool, Discharge), total_batch_second, hold_share_pct, start_time, end_time, idle_gap_second (artificial, from the simulated calendar)
         formula (per batch_id):
         ~ duration_second per stage = count(rows) of that state_name (one column per stage, for example hold_duration_second)
@@ -263,8 +275,10 @@
     3. process_safety_dmart
         ~ business_process: process safety monitoring
         ~ grain: 1 row = 1 batch
+        ~ period = formatDateTime(event time, '%Y%m'), String
         ~ sk_id = cityHash64(batch_id)
-        ~ measurement: hold_temp_min_c, hold_temp_mean_c, hold_duration_second, longest_below_limit_second, discharge_temp_c, heatup_rate, pressure_max, flow_in_mean, flow_out_mean, longest_frozen_second, is_ccp_violation, is_sensor_fault
+        ~ date: production_date (from dim_time, joined on time_sk_id; time_sk_id itself is not kept)
+        ~ measurement: hold_temp_min_c, hold_temp_mean_c, hold_duration_second, longest_below_limit_second, discharge_temp_c, heatup_rate, pressure_max, flow_in_mean, flow_out_mean, longest_frozen_second, anomaly_score, is_anomaly, is_ccp_violation, is_sensor_fault
         formula (per batch_id):
         ~ hold_temp_min_c = min(temperature) where state_name = 'HOLD'
         ~ hold_temp_mean_c = avg(temperature) where state_name = 'HOLD'
@@ -284,6 +298,7 @@
         ~ dim_standardization_process on parameter = 'TEMPERATURE' and state_name = 'DISCHARGE', to get max_value
         ~ fact_process_safety_indicator to fact_product_quality_indicator on batch_id, both summarized per batch_id first, for the frozen seconds of pH, conductivity, viscosity
         ~ fact_process_safety_indicator to dim_time on time_sk_id
+        ~ fact_process_safety_indicator to fact_anomaly_result on batch_id (latest run), to get anomaly_safety_score as anomaly_score and is_anomaly_safety as is_anomaly
 
 
 ## 5. AI app

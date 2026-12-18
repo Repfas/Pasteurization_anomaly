@@ -19,7 +19,16 @@ models:
     +materialized: table
     l2_master:
       +schema: l2_master
+      +meta:
+        dagster:
+          group: l2_master
     l2_measurement:
       +schema: l2_measurement
+      +meta:
+        dagster:
+          group: l2_measurement
     l3_mart:
       +schema: l3_mart
+      +meta:
+        dagster:
+          group: l3_mart

@@ -12,6 +12,9 @@ models:
         description: "Primary key, format YYYYMMDD."
       - name: date
         data_type: Date
+      - name: period
+        data_type: String
+        description: "Year and month, format YYYYMM."
       - name: year
         data_type: UInt16
       - name: month

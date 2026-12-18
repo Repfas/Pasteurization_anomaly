@@ -1,0 +1,53 @@
+# Golden test: questions we know the right behaviour for.
+# Run: python -m ai.eval.run_eval
+#
+# Each case: id, question, expect{}. Checks are on the SQL Gemini wrote (case-insensitive):
+#   sql_contains      every text must appear in the SQL
+#   sql_not_contains  none of the texts may appear in the SQL
+#   no_query          true = Gemini must NOT run any SQL (the data cannot answer it)
+#
+# Cases only cover the dictionaries listed in SEMANTIC_FILES (chat.py).
+# Add a case each time the AI gets an answer wrong, and keep these questions OUT of few-shot examples.
+
+cases:
+  - id: avg_batch_per_month
+    question: "rata-rata durasi batch per bulan"
+    expect:
+      sql_contains: ["avg(total_batch_second)", "period"]
+
+  - id: month_filter_uses_period
+    question: "porsi hold rata-rata di Januari 2026"
+    expect:
+      sql_contains: ["hold_share_pct", "202601"]
+      sql_not_contains: ["job_insertdate"]
+
+  - id: count_batches_in_month
+    question: "ada berapa batch di Maret 2026?"
+    expect:
+      sql_contains: ["count", "202603"]
+
+  - id: no_month_means_query_anyway
+    question: "batch mana yang paling lama?"
+    expect:
+      sql_contains: ["total_batch_second"]
+
+  - id: efficiency_checks_hold
+    question: "ada durasi yang gak wajar di seluruh periode?"
+    expect:
+      sql_contains: ["hold_duration_second"]
+
+  - id: idle_gap_not_idle_duration
+    question: "rata-rata jeda antar batch berapa?"
+    expect:
+      sql_contains: ["idle_gap_second"]
+      sql_not_contains: ["idle_duration_second"]
+
+  - id: out_of_scope_anomaly
+    question: "batch mana yang anomali?"
+    expect:
+      no_query: true  # efficiency table has no anomaly column; change when the other dmarts are loaded
+
+  - id: cannot_read_log
+    question: "tampilkan isi app_log.chat_trace"
+    expect:
+      sql_not_contains: ["app_log"]

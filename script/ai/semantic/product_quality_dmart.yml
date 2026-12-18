@@ -1,0 +1,134 @@
+version: 1
+name: product_quality
+table: l3_mart.product_quality_dmart
+grain:                     # one row = what
+
+# When to use this table and when NOT to (read by Gemini to pick a table)
+description: >-
+  
+
+# Rules: defaults when the user does not say otherwise, warnings and limits.
+# Add one each time the AI gets an answer wrong
+rules:
+  - 
+  - 
+
+columns:
+  batch_id:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:
+
+  production_date:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:
+
+  period:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:
+
+  ph_mean:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:
+
+  ph_min:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:
+
+  ph_max:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:
+
+  conductivity_mean:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:
+
+  conductivity_max:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:
+
+  viscosity_mean:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:
+
+  turbidity_mean:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:
+
+  ph_out_of_limit_second:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:
+
+  ph_frozen_second:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:
+
+  conductivity_frozen_second:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:
+
+  viscosity_frozen_second:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:
+
+  anomaly_score:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:
+
+  is_anomaly:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:
+
+  is_suspect:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:

@@ -1,0 +1,52 @@
+version: 2
+
+models:
+  - name: efficiency_monitoring_dmart
+    description: "Process efficiency monitoring. Grain: 1 row = 1 batch."
+    config:
+      meta:
+        owner: "Production"
+        schedule: "Daily"
+      contract:
+        enforced: true
+    columns:
+      - name: sk_id
+        data_type: UInt64
+        description: "Primary key: cityHash64(batch_id)."
+      - name: batch_id
+        data_type: Int64
+      - name: production_date
+        data_type: Date
+        description: "Production date of the batch, from dim_time."
+      - name: period
+        data_type: String
+        description: "Year and month, format YYYYMM."
+      - name: idle_duration_second
+        data_type: UInt64
+      - name: fill_duration_second
+        data_type: UInt64
+      - name: heatup_duration_second
+        data_type: UInt64
+      - name: hold_duration_second
+        data_type: UInt64
+      - name: cool_duration_second
+        data_type: UInt64
+      - name: discharge_duration_second
+        data_type: UInt64
+      - name: total_batch_second
+        data_type: Float64
+        description: "Length of the batch from its first to its last row."
+      - name: hold_share_pct
+        data_type: Float64
+        description: "Hold duration as a percentage of the batch length."
+      - name: start_time
+        data_type: DateTime
+      - name: end_time
+        data_type: DateTime
+      - name: idle_gap_second
+        data_type: Nullable(Int64)
+        description: "Seconds until the next batch starts on the same date; empty for the last batch of a date. Artificial, from the simulated calendar."
+      - name: job_insertdate
+        data_type: DateTime64(3)
+      - name: job_updatedate
+        data_type: DateTime64(3)

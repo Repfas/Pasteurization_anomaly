@@ -1,0 +1,67 @@
+version: 2
+
+models:
+  - name: process_safety_dmart
+    description: "Process safety monitoring. Grain: 1 row = 1 batch."
+    config:
+      meta:
+        owner: "QA"
+        schedule: "Daily"
+      contract:
+        enforced: true
+    columns:
+      - name: sk_id
+        data_type: UInt64
+        description: "Primary key: cityHash64(batch_id)."
+      - name: batch_id
+        data_type: Int64
+      - name: production_date
+        data_type: Date
+        description: "Production date of the batch, from dim_time."
+      - name: period
+        data_type: String
+        description: "Year and month, format YYYYMM."
+      - name: hold_temp_min_c
+        data_type: Float64
+        description: "Lowest temperature during Hold."
+      - name: hold_temp_mean_c
+        data_type: Float64
+        description: "Average temperature during Hold."
+      - name: hold_duration_second
+        data_type: UInt64
+      - name: longest_below_limit_second
+        data_type: UInt64
+        description: "Longest run of consecutive seconds below the Hold temperature limit."
+      - name: discharge_temp_c
+        data_type: Float64
+        description: "Product temperature at Discharge."
+      - name: heatup_rate
+        data_type: Float64
+        description: "Average temperature change during HeatUp."
+      - name: pressure_max
+        data_type: Float64
+      - name: flow_in_mean
+        data_type: Float64
+        description: "Average inlet flow during Fill."
+      - name: flow_out_mean
+        data_type: Float64
+        description: "Average outlet flow during Discharge."
+      - name: longest_frozen_second
+        data_type: UInt64
+        description: "Longest run of consecutive seconds flagged as frozen temperature sensor."
+      - name: anomaly_score
+        data_type: Float64
+        description: "Safety model score from the latest run; higher = more unusual."
+      - name: is_anomaly
+        data_type: UInt8
+        description: "1 = batch flagged by the safety model."
+      - name: is_ccp_violation
+        data_type: UInt8
+        description: "1 = temperature below limit too long, Hold too short, or cooling not sufficient."
+      - name: is_sensor_fault
+        data_type: UInt8
+        description: "1 = at least one sensor looks frozen."
+      - name: job_insertdate
+        data_type: DateTime64(3)
+      - name: job_updatedate
+        data_type: DateTime64(3)

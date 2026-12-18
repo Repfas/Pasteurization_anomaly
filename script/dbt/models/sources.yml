@@ -14,4 +14,4 @@ sources:
       - name: fact_anomaly_result
         description: >-
           Machine learning result: which pasteurization batches are anomalous
-          (Isolation Forest). 1 row = 1 batch scored on 1 run date.
+          (Isolation Forest). 1 row = 1 batch, latest run only.

@@ -1,0 +1,134 @@
+version: 1
+name: process_safety
+table: l3_mart.process_safety_dmart
+grain:                     # one row = what
+
+# When to use this table and when NOT to (read by Gemini to pick a table)
+description: >-
+  
+
+# Rules: defaults when the user does not say otherwise, warnings and limits.
+# Add one each time the AI gets an answer wrong
+rules:
+  - 
+  - 
+
+columns:
+  batch_id:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:
+
+  production_date:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:
+
+  period:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:
+
+  hold_temp_min_c:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:
+
+  hold_temp_mean_c:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:
+
+  hold_duration_second:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:
+
+  longest_below_limit_second:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:
+
+  discharge_temp_c:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:
+
+  heatup_rate:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:
+
+  pressure_max:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:
+
+  flow_in_mean:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:
+
+  flow_out_mean:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:
+
+  longest_frozen_second:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:
+
+  anomaly_score:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:
+
+  is_anomaly:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:
+
+  is_ccp_violation:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:
+
+  is_sensor_fault:
+    description:
+    unit:
+    examples: []
+    synonyms: []
+    note:

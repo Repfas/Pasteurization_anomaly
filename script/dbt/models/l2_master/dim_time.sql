@@ -24,6 +24,7 @@ calendar as (
 select
     toYYYYMMDD(date) as sk_id,
     date,
+    formatDateTime(date, '%Y%m') as period,
     toYear(date) as year,
     toMonth(date) as month,
     dateName('month', date) as month_name,

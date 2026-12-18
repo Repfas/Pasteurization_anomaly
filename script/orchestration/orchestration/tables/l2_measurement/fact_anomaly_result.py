@@ -7,7 +7,7 @@ from ml import anomaly_scoring as scoring_job
 # the model reads the two l2 facts and dim_process_state, so it runs after them
 @asset(
     key_prefix="l2_measurement",
-    group_name="ml",
+    group_name="l2_measurement",
     deps=[
         AssetKey(["l2_master", "dim_process_state"]),
         AssetKey(["l2_measurement", "fact_process_safety_indicator"]),

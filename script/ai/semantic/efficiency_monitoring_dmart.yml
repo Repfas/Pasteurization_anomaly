@@ -1,0 +1,100 @@
+version: 1
+name: efficiency_monitoring
+table: l3_mart.efficiency_monitoring_dmart
+grain: 1 row = 1 batch
+
+# When to use this table and when NOT to (read by Gemini to pick a table)
+description: >-
+  Efficiency monitoring of milk pasteurization on an HTST (High Temperature Short Time) pasteurizer.
+  Used to monitor the duration of every process state and the total batch duration, to detect inefficiency in the process.
+  DO NOT use this table for quality or safety monitoring, use product_quality_dmart or process_safety_dmart instead.
+
+# Rules: defaults when the user does not say otherwise, warnings and limits.
+# Add one each time the AI gets an answer wrong
+rules:
+  - "Updated daily."
+  - "idle_duration_second is the idle state inside a batch; idle_gap_second is the time until the next batch starts on the same date. They are different."
+  - "total_batch_second is measured from the first row to the last row of the batch. It is not the sum of the state durations."
+  - "Filter by month with period, a string in YYYYMM format, e.g. period = '202601'."
+  - "One row is one batch, so count batches with count()."
+  - "Do not call a value normal or abnormal unless you compare it with a stated limit or with other batches, and say which."
+  - "To judge efficiency, check each state duration (min, avg, max), not only total_batch_second."
+
+columns:
+  batch_id:
+    description: Unique identifier of the batch (integer).
+    examples: [1, 2, 3]
+    synonyms: ["batch number", "nomor batch"]
+
+  production_date:
+    description: Date the batch was produced.
+    examples: ["2026-01-04", "2026-05-09"]
+    synonyms: ["tanggal batch", "tanggal produksi"]
+
+  period:
+    description: Production month of the batch, a string in YYYYMM format. Use it to filter and group by month.
+    examples: ["202601", "202605"]
+    synonyms: ["periode", "bulan"]
+
+  idle_duration_second:
+    description: Duration of the idle state inside the batch.
+    unit: seconds
+    examples: [300, 600, 900]
+    synonyms: ["idle time", "waktu tunggu", "lama idle"]
+
+  fill_duration_second:
+    description: Duration of the milk filling state in the batch.
+    unit: seconds
+    examples: [1200, 1800, 2400]
+    synonyms: ["fill time", "waktu pengisian susu", "lama pengisian"]
+
+  heatup_duration_second:
+    description: Duration of the heating state in the batch.
+    unit: seconds
+    examples: [300, 600, 900]
+    synonyms: ["heatup time", "waktu pemanasan", "lama pemanasan"]
+
+  hold_duration_second:
+    description: Duration of the holding state in the batch.
+    unit: seconds
+    examples: [600, 900, 1200]
+    synonyms: ["hold time", "durasi hold", "waktu penahanan"]
+
+  cool_duration_second:
+    description: Duration of the cooling state in the batch.
+    unit: seconds
+    examples: [600, 1200, 1800]
+    synonyms: ["cooling time", "waktu pendinginan", "lama pendinginan"]
+
+  discharge_duration_second:
+    description: Duration of the discharge state in the batch.
+    unit: seconds
+    examples: [300, 600, 1200]
+    synonyms: ["discharge duration", "durasi discharge", "lama pengeluaran", "waktu pengosongan"]
+
+  total_batch_second:
+    description: Total duration of the batch, from its first row to its last row.
+    unit: seconds
+    synonyms: ["batch duration", "durasi batch", "lama batch"]
+
+  hold_share_pct:
+    description: Hold duration as a percentage of the total batch duration.
+    unit: percent (0-100)
+    examples: [10, 30]
+    synonyms: ["porsi hold", "persentase waktu hold"]
+    note: A higher value is not always better; check hold_duration_second too.
+
+  start_time:
+    description: Date and time the batch started.
+    examples: ["2026-01-04 13:00:00", "2026-05-09 14:38:38"]
+    synonyms: ["waktu mulai", "jam mulai"]
+
+  end_time:
+    description: Date and time the batch ended.
+    synonyms: ["waktu selesai", "jam selesai"]
+
+  idle_gap_second:
+    description: Time from this batch until the next batch starts on the same date.
+    unit: seconds
+    synonyms: ["jeda antar batch", "waktu nganggur antar batch"]
+    note: NULL for the last batch of each date. The values come from a simulated calendar.
