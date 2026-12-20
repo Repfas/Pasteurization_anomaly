@@ -1,0 +1,80 @@
+# Start everything:  python compose.py up --build
+# Values like ${NAME} come from script/framework/config.py, passed on by compose.py.
+name: pasteurization
+
+# settings shared by the three Python containers
+x-python: &python
+  build: .
+  image: pasteurization-python
+  environment:
+    CLICKHOUSE_HOST: clickhouse # the service name, not localhost
+    CLICKHOUSE_PORT: "8123"
+    CLICKHOUSE_USER: ${CLICKHOUSE_USER:?set it in framework/config.py}
+    CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?set it in framework/config.py}
+    CLICKHOUSE_READONLY_USER: app_readonly
+    CLICKHOUSE_READONLY_PASSWORD: ${CLICKHOUSE_READONLY_PASSWORD:?set it in framework/config.py}
+    GEMINI_API_KEY: ${GEMINI_API_KEY:?set it in framework/config.py}
+    DEMO_API_KEY: ${DEMO_API_KEY:-}
+  volumes:
+    - ./data:/app/data
+    - dagster_home:/dagster_home
+
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server
+    ports:
+      - "127.0.0.1:8123:8123"
+    environment:
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:?set it in framework/config.py}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?set it in framework/config.py}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8123/ping"]
+      interval: 5s
+      retries: 30
+
+  init:
+    <<: *python
+    command: ["sh", "/app/init.sh"]
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+
+  dagster:
+    <<: *python
+    working_dir: /app/script/orchestration
+    command: ["dagster", "dev", "-h", "0.0.0.0", "-p", "3000"]
+    ports:
+      - "127.0.0.1:3001:3000"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
+  api:
+    <<: *python
+    command: ["uvicorn", "ai.api:app", "--host", "0.0.0.0", "--port", "8000"]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
+  web:
+    build: ./web
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      BACKEND_URL: http://api:8000
+      AUTH_SECRET: ${AUTH_SECRET:?set it in framework/config.py}
+      QA_PASSWORD: ${QA_PASSWORD:?set it in framework/config.py}
+      PRODUCTION_PASSWORD: ${PRODUCTION_PASSWORD:?set it in framework/config.py}
+      ENGINEER_PASSWORD: ${ENGINEER_PASSWORD:?set it in framework/config.py}
+      PPIC_PASSWORD: ${PPIC_PASSWORD:?set it in framework/config.py}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      DEMO_API_KEY: ${DEMO_API_KEY:-}
+    depends_on:
+      - api
+
+volumes:
+  clickhouse_data:
+  dagster_home:

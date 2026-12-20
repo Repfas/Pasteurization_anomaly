@@ -40,6 +40,9 @@ def main():
         try:
             ask(client, case["question"], previous_id=None, trace=trace, log=False)
             problems = check(case["expect"], trace["sql_queries"])
+            # right-looking SQL is not enough: at least one query must really run
+            if trace["sql_queries"] and len(trace["errors"]) >= len(trace["sql_queries"]):
+                problems.append(f"no query succeeded: {trace['errors'][-1][:150]}")
         except Exception as e:
             problems = [f"error: {str(e)[:200]}"]
 

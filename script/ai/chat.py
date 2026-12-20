@@ -9,12 +9,16 @@ from ai import chat_log
 from ai.tools import run_sql
 from framework import config  # noqa: F401  (importing it fills os.environ)
 
-MODEL = "gemini-3.5-flash-lite"
+MODEL = "gemini-3.1-flash-lite"
 MAX_TOOL_ROUNDS = 8
 
 AI_DIR = Path(__file__).parent
-# add the other two dmarts here once their dictionaries are filled in
-SEMANTIC_FILES = ["efficiency_monitoring_dmart.yml"]
+# one data dictionary per dmart, all sent on every request
+SEMANTIC_FILES = [
+    "efficiency_monitoring_dmart.yml",
+    "process_safety_dmart.yml",
+    "product_quality_dmart.yml",
+]
 
 TOOLS = [run_sql.DECLARATION]
 FUNCTIONS = {"run_sql": run_sql.run_sql}

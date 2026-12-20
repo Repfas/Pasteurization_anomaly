@@ -139,10 +139,11 @@ SELECT
     a.is_anomaly_safety AS is_anomaly,
     toUInt8(ifNull(
         br.longest_below_limit_second >= 5
-        OR h.hold_duration_second < 15
-        OR d.discharge_temp_c > dl.max_value,
+        OR h.hold_duration_second < 15,
         0
     )) AS is_ccp_violation,
+    -- cooling is tracked on its own: the heating (CCP) can be fine while cooling falls short
+    toUInt8(ifNull(d.discharge_temp_c > dl.max_value, 0)) AS is_cooling_violation,
     toUInt8(fr.longest_frozen_second >= 10 OR qf.quality_frozen_second > 0) AS is_sensor_fault,
     now64() AS job_insertdate,
     now64() AS job_updatedate

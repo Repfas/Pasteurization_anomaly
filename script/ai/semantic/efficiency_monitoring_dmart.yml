@@ -12,7 +12,9 @@ description: >-
 # Rules: defaults when the user does not say otherwise, warnings and limits.
 # Add one each time the AI gets an answer wrong
 rules:
+  - "This table has NO is_anomaly or other flag column. For questions about unusual or unreasonable durations, first query quantile(0.05), median and quantile(0.95) of EVERY state duration (idle, fill, heatup, hold_duration_second, cool, discharge), not only total_batch_second. Then list the batches outside that range and name the state that differs."
   - "Updated daily."
+  - "The data covers periods 202601 to 202606 only. Never query a period outside this range."
   - "idle_duration_second is the idle state inside a batch; idle_gap_second is the time until the next batch starts on the same date. They are different."
   - "total_batch_second is measured from the first row to the last row of the batch. It is not the sum of the state durations."
   - "Filter by month with period, a string in YYYYMM format, e.g. period = '202601'."

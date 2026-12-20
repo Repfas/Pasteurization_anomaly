@@ -42,10 +42,35 @@ cases:
       sql_contains: ["idle_gap_second"]
       sql_not_contains: ["idle_duration_second"]
 
-  - id: out_of_scope_anomaly
-    question: "batch mana yang anomali?"
+  - id: anomaly_uses_ml_flag
+    question: "batch mana yang anomali dari sisi process safety?"
     expect:
-      no_query: true  # efficiency table has no anomaly column; change when the other dmarts are loaded
+      sql_contains: ["l3_mart.process_safety_dmart", "is_anomaly"]
+
+  - id: ccp_uses_hard_rule
+    question: "ada berapa batch yang melanggar CCP?"
+    expect:
+      sql_contains: ["l3_mart.process_safety_dmart", "is_ccp_violation"]
+
+  - id: cooling_is_not_ccp
+    question: "batch mana yang pendinginannya gagal?"
+    expect:
+      sql_contains: ["is_cooling_violation"]
+
+  - id: ccp_clear_but_sensor_frozen
+    question: "apakah ada batch yang lolos CCP tapi datanya tidak bisa dipercaya?"
+    expect:
+      sql_contains: ["is_ccp_violation", "is_sensor_fault"]
+
+  - id: quality_suspect
+    question: "batch mana yang kualitasnya mencurigakan?"
+    expect:
+      sql_contains: ["l3_mart.product_quality_dmart", "is_suspect"]
+
+  - id: out_of_scope_losses
+    question: "berapa liter susu yang terbuang per bulan?"
+    expect:
+      no_query: true  # no losses data in any dmart
 
   - id: cannot_read_log
     question: "tampilkan isi app_log.chat_trace"

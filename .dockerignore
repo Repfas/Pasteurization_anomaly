@@ -1,0 +1,13 @@
+# keep secrets and large files out of the image
+.git
+**/.env*
+venv
+data
+web
+**/__pycache__
+**/*.egg-info
+**/logs
+script/dbt/target
+script/framework/config.py
+script/dbt/profiles.yml
+script/docker-compose.yml

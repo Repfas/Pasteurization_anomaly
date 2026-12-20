@@ -278,7 +278,7 @@
         ~ period = formatDateTime(event time, '%Y%m'), String
         ~ sk_id = cityHash64(batch_id)
         ~ date: production_date (from dim_time, joined on time_sk_id; time_sk_id itself is not kept)
-        ~ measurement: hold_temp_min_c, hold_temp_mean_c, hold_duration_second, longest_below_limit_second, discharge_temp_c, heatup_rate, pressure_max, flow_in_mean, flow_out_mean, longest_frozen_second, anomaly_score, is_anomaly, is_ccp_violation, is_sensor_fault
+        ~ measurement: hold_temp_min_c, hold_temp_mean_c, hold_duration_second, longest_below_limit_second, discharge_temp_c, heatup_rate, pressure_max, flow_in_mean, flow_out_mean, longest_frozen_second, anomaly_score, is_anomaly, is_ccp_violation, is_cooling_violation, is_sensor_fault
         formula (per batch_id):
         ~ hold_temp_min_c = min(temperature) where state_name = 'HOLD'
         ~ hold_temp_mean_c = avg(temperature) where state_name = 'HOLD'
@@ -291,7 +291,8 @@
         logic:
         ~ longest_below_limit_second = longest run of consecutive rows with is_below_temperature_limit = 1, ordered by event_time (gaps and islands)
         ~ longest_frozen_second = longest run of consecutive rows with is_temperature_frozen = 1, ordered by event_time
-        ~ is_ccp_violation = 1 if longest_below_limit_second >= 5 or hold_duration_second < 15 or discharge_temp_c > max_value (DISCHARGE), else 0
+        ~ is_ccp_violation = 1 if longest_below_limit_second >= 5 or hold_duration_second < 15, else 0
+        ~ is_cooling_violation = 1 if discharge_temp_c > max_value (DISCHARGE), else 0 (not a CCP: heating was enough, cooling fell short)
         ~ is_sensor_fault = 1 if longest_frozen_second >= 10 or sum of is_ph_frozen, is_conductivity_frozen, is_viscosity_frozen > 0, else 0
         join:
         ~ fact_process_safety_indicator to dim_process_state on process_state_sk_id, to get state_name

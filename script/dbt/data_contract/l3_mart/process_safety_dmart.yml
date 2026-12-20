@@ -57,7 +57,10 @@ models:
         description: "1 = batch flagged by the safety model."
       - name: is_ccp_violation
         data_type: UInt8
-        description: "1 = temperature below limit too long, Hold too short, or cooling not sufficient."
+        description: "1 = heating CCP broken: temperature below limit too long, or Hold too short."
+      - name: is_cooling_violation
+        data_type: UInt8
+        description: "1 = temperature at Discharge above the cooling limit."
       - name: is_sensor_fault
         data_type: UInt8
         description: "1 = at least one sensor looks frozen."
