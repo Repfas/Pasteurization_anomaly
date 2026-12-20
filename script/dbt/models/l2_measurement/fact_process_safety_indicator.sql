@@ -10,6 +10,7 @@ SELECT
     s.batch_id AS batch_id,
     toYYYYMMDD(toDateTime(s.event_time)) AS time_sk_id,
     toDateTime(s.event_time) AS event_time,
+    formatDateTime(toDateTime(s.event_time), '%Y%m') AS period,
     cityHash64(upper(s.state)) AS process_state_sk_id,
     s.T AS temperature,
     s.Q_in AS inlet_flow_rate,

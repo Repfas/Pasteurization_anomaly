@@ -19,6 +19,9 @@ models:
         data_type: UInt32
       - name: event_time
         data_type: DateTime
+      - name: period
+        data_type: String
+        description: "Year and month, format YYYYMM."
       - name: process_state_sk_id
         data_type: UInt64
       - name: temperature

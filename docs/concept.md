@@ -34,7 +34,8 @@ Indikator:
 - pressure_max: tekanan tertinggi. Naik terus bisa berarti sumbatan atau kerak
 - flow_in_mean, flow_out_mean: kestabilan aliran. Aliran nol saat Hold di data ini
 - longest_frozen_second: sensor asli selalu punya noise. Nilai persis sama puluhan detik berarti sensor macet
-- is_ccp_violation: suhu drop, Hold terlalu pendek, atau pendinginan kurang
+- is_ccp_violation: suhu drop atau Hold terlalu pendek (CCP pemanasan)
+- is_cooling_violation: pendinginan kurang, suhu discharge di atas batas (bukan CCP)
 - is_sensor_fault: ada sensor yang macet
 
 ## 2. product_quality_dmart (mirip QC)

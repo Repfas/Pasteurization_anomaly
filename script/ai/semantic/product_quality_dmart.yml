@@ -1,0 +1,150 @@
+version: 1
+name: product_quality
+table: l3_mart.product_quality_dmart
+grain: 1 row = 1 batch
+
+# When to use this table and when NOT to (read by Gemini to pick a table)
+description: >-
+  Product quality monitoring of milk during HTST pasteurization, based on in-line machine sensors
+  that read the characteristics of the milk while it is being processed:
+  acidity (pH: how acidic the milk is), viscosity (how thick it is), conductivity (how well it conducts
+  electricity, which changes with the dissolved salts) and turbidity (how cloudy it is).
+  These readings cannot decide the final quality of the product, that needs a laboratory test.
+  An unusual reading is only a warning sign: the milk may have been contaminated during production,
+  or the machine sensor may be faulty. Both need further investigation.
+  Use this table for questions about pH, viscosity, conductivity, turbidity and suspect batches.
+  DO NOT use this table for heating temperature or CCP compliance, use process_safety_dmart.
+  DO NOT use this table for state durations or batch efficiency, use efficiency_monitoring_dmart.
+
+# Rules: defaults when the user does not say otherwise, warnings and limits.
+# Add one each time the AI gets an answer wrong
+rules:
+  - "The data covers periods 202601 to 202606 only. Never query a period outside this range."
+  - "Filter by month with period, a string in YYYYMM format, e.g. period = '202601'."
+  - "One row = one batch, use count() to count batches."
+  - "is_suspect = 1 if ph_out_of_limit_second > 0 or is_anomaly = 1. Use it for questions about suspect or questionable product quality."
+  - "Only pH has a standard limit. Never call conductivity, viscosity or turbidity out of limit, only compare them with other batches."
+  - "Never state that the milk is bad or safe from these readings. Say the batch needs a laboratory check."
+  - "is_anomaly is an ML flag (Isolation Forest). About 5% of batches are always flagged by design."
+  - "If a reported batch has ph_frozen_second, conductivity_frozen_second or viscosity_frozen_second above 0, warn the QA team that the sensor was frozen, so that reading is unreliable and the sensor should be checked."
+  - "anomaly_score is a model score, not a percentage."
+
+columns:
+  batch_id:
+    description: "Unique identifier of the batch (integer)."
+    unit:
+    examples: [37, 653]
+    synonyms: [batch, id batch, nomor batch, batch number]
+    note:
+
+  production_date:
+    description: "Calendar date of the batch."
+    unit: "date"
+    examples: ["2026-04-22"]
+    synonyms: [tanggal, tanggal produksi, date]
+    note:
+
+  period:
+    description: "Month of the batch, as a string."
+    unit: "YYYYMM"
+    examples: ["202601", "202606"]
+    synonyms: [bulan, periode, month]
+    note:
+
+  ph_mean:
+    description: "Average pH (acidity) of the milk."
+    unit: "pH"
+    examples: [6.65]
+    synonyms: [pH rata-rata, keasaman, average pH, acidity]
+    note: "Measured during the HOLD state only."
+
+  ph_min:
+    description: "Lowest pH of the batch. A low value means more acidic milk."
+    unit: "pH"
+    examples: []
+    synonyms: [pH terendah, pH minimum, lowest pH, paling asam]
+    note: "Measured during the HOLD state only."
+
+  ph_max:
+    description: "Highest pH of the batch. A high value means more alkaline milk."
+    unit: "pH"
+    examples: []
+    synonyms: [pH tertinggi, pH maksimum, highest pH, paling basa]
+    note: "Measured during the HOLD state only."
+
+  conductivity_mean:
+    description: "Average electrical conductivity of the milk, which changes with dissolved salts."
+    unit:
+    examples: []
+    synonyms: [konduktivitas, daya hantar listrik, conductivity, kappa]
+    note: "Measured during the HOLD state only."
+
+  conductivity_max:
+    description: "Highest conductivity of the batch."
+    unit:
+    examples: []
+    synonyms: [konduktivitas tertinggi, max conductivity, kappa maksimum]
+    note: "Measured during the HOLD state only."
+
+  viscosity_mean:
+    description: "Average viscosity (thickness) of the milk."
+    unit:
+    examples: []
+    synonyms: [viskositas, kekentalan, viscosity]
+    note: "Measured during the HOLD state only."
+
+  turbidity_mean:
+    description: "Average turbidity (cloudiness) of the milk."
+    unit:
+    examples: []
+    synonyms: [turbiditas, kekeruhan, turbidity]
+    note: "Measured during the HOLD state only."
+
+  ph_out_of_limit_second:
+    description: "Total seconds where pH was outside its standard limit."
+    unit: "second"
+    examples: [0]
+    synonyms: [pH di luar batas, lama pH tidak normal, pH out of limit]
+    note: "Measured during the HOLD state only. Total seconds, not consecutive."
+
+  ph_frozen_second:
+    description: "Seconds where the pH sensor was flagged as frozen."
+    unit: "second"
+    examples: [0]
+    synonyms: [sensor pH macet, sensor pH beku, frozen pH sensor]
+    note: "Counted over all states. A second is flagged when the last 10 readings are identical."
+
+  conductivity_frozen_second:
+    description: "Seconds where the conductivity sensor was flagged as frozen."
+    unit: "second"
+    examples: [0]
+    synonyms: [sensor konduktivitas macet, frozen conductivity sensor]
+    note: "Counted over all states. A second is flagged when the last 10 readings are identical."
+
+  viscosity_frozen_second:
+    description: "Seconds where the viscosity sensor was flagged as frozen."
+    unit: "second"
+    examples: [0]
+    synonyms: [sensor viskositas macet, frozen viscosity sensor]
+    note: "Counted over all states. A second is flagged when the last 10 readings are identical."
+
+  anomaly_score:
+    description: "Score from the Isolation Forest (ML) model for how unusual the quality readings of the batch are."
+    unit: "model score (not a percentage)"
+    examples: []
+    synonyms: [skor anomali, anomaly score]
+    note: "Use it to rank batches, not as a probability."
+
+  is_anomaly:
+    description: "1 if the ML model flagged the quality readings as unusual, otherwise 0."
+    unit: "flag 0/1"
+    examples: [0, 1]
+    synonyms: [anomali, anomali kualitas, anomaly, outlier]
+    note:
+
+  is_suspect:
+    description: "1 if the pH left its limit or the ML model flagged the batch, otherwise 0."
+    unit: "flag 0/1"
+    examples: [0, 1]
+    synonyms: [mencurigakan, suspect, kualitas bermasalah, perlu cek lab]
+    note: "A warning, not a final quality decision."

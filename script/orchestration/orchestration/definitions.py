@@ -19,6 +19,11 @@ from orchestration.tables.l2_measurement import (
     fact_process_safety_indicator,
     fact_product_quality_indicator,
 )
+from orchestration.tables.l3_mart import (
+    efficiency_monitoring_dmart,
+    process_safety_dmart,
+    product_quality_dmart,
+)
 
 # add a new table file here
 TABLES = [
@@ -32,6 +37,9 @@ TABLES = [
     fact_process_safety_indicator,
     fact_product_quality_indicator,
     fact_anomaly_result,
+    efficiency_monitoring_dmart,
+    process_safety_dmart,
+    product_quality_dmart,
 ]
 
 defs = Definitions(

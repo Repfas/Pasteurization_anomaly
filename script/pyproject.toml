@@ -7,4 +7,4 @@ name = "framework"
 version = "0.1.0"
 
 [tool.setuptools]
-packages = ["framework", "ingestion", "ml"]
+packages = ["framework", "ingestion", "ml", "ai", "ai.tools", "ai.eval"]

@@ -1,0 +1,158 @@
+version: 1
+name: process_safety
+table: l3_mart.process_safety_dmart
+grain: 1 row = 1 batch
+
+# When to use this table and when NOT to (read by Gemini to pick a table)
+description: >-
+  Process safety monitoring of milk pasteurization on an HTST (High Temperature Short Time) pasteurizer.
+  Used to check whether each batch was heated enough to make the milk safe to drink:
+  holding temperature, holding duration, discharge temperature, heat-up rate, pressure, flow, and sensor health.
+  Also holds the anomaly flags: is_anomaly (ML), is_ccp_violation (heating limit broken, the critical control point),
+  is_cooling_violation (cooling not enough)
+  and is_sensor_fault (a sensor was frozen).
+  Use this table for questions about anomalies, CCP violations and sensor faults.
+  DO NOT use this table for milk characteristics (pH, viscosity, turbidity, conductivity), use product_quality_dmart.
+  DO NOT use this table for state durations or batch efficiency, use efficiency_monitoring_dmart.
+
+# Rules: defaults when the user does not say otherwise, warnings and limits.
+# Add one each time the AI gets an answer wrong
+rules:
+  - "The data covers periods 202601 to 202606 only. Never query a period outside this range."
+  - "Filter by month with period, a string in YYYYMM format, e.g. period = '202601'."
+  - "One row = one batch, use count() to count batches."
+  - "is_anomaly is an ML flag (Isolation Forest). About 5% of batches are always flagged by design, so it does not by itself mean the milk was unsafe."
+  - "is_ccp_violation is a hard rule, not ML: it is 1 if longest_below_limit_second >= 5, or hold_duration_second < 15. The minimum hold temperature limit is 71.5 C. Use it for questions about CCP violations."
+  - "is_cooling_violation is 1 if discharge_temp_c is above 10 C. It is a cooling problem, not a CCP violation: the milk was heated enough. For questions about whether a batch was unsafe or has a problem, check both is_ccp_violation and is_cooling_violation and report them separately."
+  - "is_sensor_fault is 1 if longest_frozen_second >= 10 or a quality sensor was frozen. A sensor fault means the data is unreliable, not that the milk is unsafe."
+  - "The uncertain CCP warning applies ONLY to batches with is_ccp_violation = 0. A batch with is_ccp_violation = 1 is a violation, never call its CCP status uncertain."
+  - "When you report batches with is_ccp_violation = 0, also check is_sensor_fault for the same batches. If any has is_sensor_fault = 1, warn the QA team: the CCP status of that batch is uncertain because a frozen sensor can hide a real violation. Explain it in one sentence: a frozen sensor repeats the same value, so a drop in temperature may not have been recorded. Recommend checking the sensor before releasing the batch."
+  - "When you report a batch with is_sensor_fault = 1, say which sensor type was frozen if the data shows it (longest_frozen_second > 0 means the temperature sensor)."
+  - "anomaly_score is a model score, not a percentage."
+
+columns:
+  batch_id:
+    description: Unique identifier of the batch (integer).
+    unit:
+    examples: [37, 653]
+    synonyms: [batch, id batch, nomor batch, batch number]
+    note:
+
+  production_date:
+    description: Calendar date of the batch.
+    unit: date
+    examples: ["2026-04-22"]
+    synonyms: [tanggal, tanggal produksi, date, production day]
+    note:
+
+  period:
+    description: Month of the batch, as a string in YYYYMM format.
+    unit: YYYYMM
+    examples: ["202601", "202606"]
+    synonyms: [bulan, periode, month]
+    note: Compare as a string, e.g. period = '202601'.
+
+  hold_temp_min_c:
+    description: Lowest temperature reached during the HOLD state. The worst moment of the hold; compare with the 71.5 C limit.
+    unit: degrees Celsius
+    examples: [68.9, 72.4]
+    synonyms: [suhu hold terendah, suhu minimum hold, lowest hold temperature, min hold temp, suhu drop]
+    note: Use this, not the mean, to see whether the temperature dropped below the limit.
+
+  hold_temp_mean_c:
+    description: Average temperature during the HOLD state.
+    unit: degrees Celsius
+    examples: [72.6]
+    synonyms: [suhu hold rata-rata, average hold temperature, mean hold temp]
+    note: An average can hide a short drop. Check hold_temp_min_c too.
+
+  hold_duration_second:
+    description: Length of the HOLD state, counted as the number of seconds. The HTST standard needs at least 15 seconds of holding.
+    unit: second
+    examples: [900, 448]
+    synonyms: [durasi hold, lama hold, holding time, waktu penahanan]
+    note: Same value as hold_duration_second in efficiency_monitoring_dmart. Below 15 means a CCP violation.
+
+  longest_below_limit_second:
+    description: Longest unbroken run of seconds where the HOLD temperature stayed below the minimum limit (71.5 C).
+    unit: second (consecutive)
+    examples: [0, 55]
+    synonyms: [durasi suhu di bawah batas, lama suhu drop, longest temperature drop, below limit duration]
+    note: Consecutive seconds, not the total. 5 or more means a CCP violation. 0 means the temperature never dropped below the limit.
+
+  discharge_temp_c:
+    description: Highest temperature during the DISCHARGE state (the milk leaving the pasteurizer). It must stay at or below 10 C, so it shows whether cooling was enough.
+    unit: degrees Celsius
+    examples: [4.5, 9.8]
+    synonyms: [suhu discharge, suhu keluar, suhu pendinginan, cooling temperature, outlet temperature, suhu akhir]
+    note: Above 10 means is_cooling_violation = 1 (cooling was not enough).
+
+  heatup_rate:
+    description: Average rate of temperature change during the HEATUP state, showing how fast the milk was heated.
+    unit:
+    examples: []
+    synonyms: [laju pemanasan, kecepatan pemanasan, heating rate, heat-up speed]
+    note:
+
+  pressure_max:
+    description: Highest pressure recorded during the whole batch.
+    unit:
+    examples: []
+    synonyms: [tekanan maksimum, tekanan tertinggi, max pressure, peak pressure]
+    note:
+
+  flow_in_mean:
+    description: Average inlet flow rate during the FILL state.
+    unit:
+    examples: []
+    synonyms: [aliran masuk, flow masuk, debit masuk, inlet flow, average inlet flow]
+    note:
+
+  flow_out_mean:
+    description: Average outlet flow rate during the DISCHARGE state.
+    unit:
+    examples: []
+    synonyms: [aliran keluar, flow keluar, debit keluar, outlet flow, average outlet flow]
+    note:
+
+  longest_frozen_second:
+    description: Longest unbroken run of seconds flagged as a frozen temperature sensor. A second is flagged when the last 10 readings are identical.
+    unit: second (consecutive)
+    examples: [0, 12]
+    synonyms: [sensor macet, durasi sensor beku, frozen sensor, stuck sensor duration]
+    note: Consecutive seconds. 10 or more makes is_sensor_fault = 1. Not a process problem, a data problem.
+
+  anomaly_score:
+    description: Score from the Isolation Forest (ML) model for how unusual the batch is compared with the other batches.
+    unit: model score (not a percentage)
+    examples: []
+    synonyms: [skor anomali, anomaly score, tingkat keanehan]
+    note: Use it to rank batches, not as a probability.
+
+  is_anomaly:
+    description: 1 if the ML model flagged the batch as unusual, otherwise 0.
+    unit: flag 0/1
+    examples: [0, 1]
+    synonyms: [anomali, batch anomali, anomaly, outlier, tidak normal]
+    note: About 5% of batches are always flagged by design.
+
+  is_ccp_violation:
+    description: 1 if the batch broke a CCP rule (temperature dropped or hold too short), otherwise 0.
+    unit: flag 0/1
+    examples: [0, 1]
+    synonyms: [pelanggaran CCP, melanggar CCP, CCP violation, batch tidak aman, tidak lolos CCP]
+    note: Hard rule, not ML. Prefer this for "was the milk unsafe" questions.
+
+  is_cooling_violation:
+    description: 1 if the milk left the pasteurizer warmer than 10 C (cooling was not enough), otherwise 0.
+    unit: flag 0/1
+    examples: [0, 1]
+    synonyms: [pendinginan gagal, pendinginan kurang, masalah cooling, cooling violation, suhu discharge tinggi]
+    note: Not a CCP violation. The milk was heated enough.
+
+  is_sensor_fault:
+    description: 1 if a sensor was frozen (stuck at the same value), otherwise 0.
+    unit: flag 0/1
+    examples: [0, 1]
+    synonyms: [sensor rusak, sensor macet, sensor fault, sensor error, sensor beku]
+    note: Means the data is unreliable, not that the milk is unsafe.

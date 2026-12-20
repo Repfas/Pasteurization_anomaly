@@ -1,0 +1,69 @@
+version: 2
+
+models:
+  - name: product_quality_dmart
+    description: "Quality indicator monitoring. Grain: 1 row = 1 batch."
+    config:
+      meta:
+        owner: "QA"
+        schedule: "Daily"
+      contract:
+        enforced: true
+    columns:
+      - name: sk_id
+        data_type: UInt64
+        description: "Primary key: cityHash64(batch_id)."
+      - name: batch_id
+        data_type: Int64
+      - name: production_date
+        data_type: Date
+        description: "Production date of the batch, from dim_time."
+      - name: period
+        data_type: String
+        description: "Year and month, format YYYYMM."
+      - name: ph_mean
+        data_type: Float64
+        description: "Average pH during Hold."
+      - name: ph_min
+        data_type: Float64
+        description: "Lowest pH during Hold."
+      - name: ph_max
+        data_type: Float64
+        description: "Highest pH during Hold."
+      - name: conductivity_mean
+        data_type: Float64
+        description: "Average conductivity during Hold."
+      - name: conductivity_max
+        data_type: Float64
+        description: "Highest conductivity during Hold."
+      - name: viscosity_mean
+        data_type: Float64
+        description: "Average viscosity during Hold."
+      - name: turbidity_mean
+        data_type: Float64
+        description: "Average turbidity during Hold."
+      - name: ph_out_of_limit_second
+        data_type: UInt64
+        description: "Seconds of Hold with pH outside the limit."
+      - name: ph_frozen_second
+        data_type: UInt64
+        description: "Seconds flagged as frozen pH sensor, all stages."
+      - name: conductivity_frozen_second
+        data_type: UInt64
+        description: "Seconds flagged as frozen conductivity sensor, all stages."
+      - name: viscosity_frozen_second
+        data_type: UInt64
+        description: "Seconds flagged as frozen viscosity sensor, all stages."
+      - name: anomaly_score
+        data_type: Float64
+        description: "Quality model score from the latest run; higher = more unusual."
+      - name: is_anomaly
+        data_type: UInt8
+        description: "1 = batch flagged by the quality model."
+      - name: is_suspect
+        data_type: UInt8
+        description: "1 = pH out of limit or flagged by the quality model; needs QA review."
+      - name: job_insertdate
+        data_type: DateTime64(3)
+      - name: job_updatedate
+        data_type: DateTime64(3)
